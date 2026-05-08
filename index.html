@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bapu Chandra Kumar Mishra Public Inter College</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            overflow-x: hidden;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        /* 3D Background */
+        #three-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+
+        /* Navigation */
+        .navbar {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(20px);
+            padding: 15px 30px;
+            border-radius: 50px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 30px;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 700;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4, #45b7d1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-links a {
+            color: #333;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .nav-links a:hover {
+            color: #667eea;
+            transform: translateY(-2px);
+        }
+
+        .login-btn {
+            background: linear-gradient(45deg, #ff6b6b, #feca57);
+            color: white;
+            padding: 12px 25px;
+            border-radius: 25px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 20px rgba(255,107,107,0.3);
+        }
+
+        .login-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px rgba(255,107,107,0.4);
+        }
+
+        /* Hero Section */
+        .hero {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            color: white;
+            position: relative;
+        }
+
+        .hero h1 {
+            font-size: 4rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            text-shadow: 0 10px 20px rgba(0,0,0,0.3);
+            animation: fadeInUp 1s ease;
+        }
+
+        .hero p {
+            font-size: 1.5rem;
+            margin-bottom: 40px;
+            max-width: 600px;
+            animation: fadeInUp 1s ease 0.2s both;
+        }
+
+        .cta-btn {
+            background: linear-gradient(45deg, #4ecdc4, #44a08d);
+            color: white;
+            padding: 20px 40px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-size: 1.2rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 20px 40px rgba(78,205,196,0.4);
+            animation: fadeInUp 1s ease 0.4s both;
+        }
+
+        .cta-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 25px 50px rgba(78,205,196,0.5);
+        }
+
+        /* Facilities Section */
+        .facilities {
+            padding: 100px 10%;
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(20px);
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 3rem;
+            margin-bottom: 60px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .facilities-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 40px;
+        }
+
+        .facility-card {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.1);
+            text-align: center;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .facility-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            transition: left 0.5s;
+        }
+
+        .facility-card:hover::before {
+            left: 100%;
+        }
+
+        .facility-card:hover {
+            transform: translateY(-15px) scale(1.02);
+            box-shadow: 0 30px 80px rgba(0,0,0,0.15);
+        }
+
+        .facility-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Classes Section */
+        .classes {
+            padding: 100px 10%;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        .classes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            margin-top: 50px;
+        }
+
+        .class-card {
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(20px);
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+
+        .class-card:hover {
+            transform: translateY(-10px);
+            background: rgba(255,255,255,0.3);
+        }
+
+        .class-number {
+            font-size: 3rem;
+            font-weight: 700;
+            background: linear-gradient(45deg, #fff, #f0f0f0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 15px;
+        }
+
+        /* Login Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.8);
+            backdrop-filter: blur(10px);
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 10% auto;
+            padding: 40px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+            color: white;
+            box-shadow: 0 30px 80px rgba(0,0,0,0.5);
+            animation: modalSlideIn 0.3s ease;
+        }
+
+        .close {
+            color: white;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close:hover {
+            opacity: 0.7;
+        }
+
+        .login-form input {
+            width: 100%;
+            padding: 15px;
+            margin: 15px 0;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            background: rgba(255,255,255,0.9);
+        }
+
+        .login-submit {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(45deg, #ff6b6b, #feca57);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .login-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(255,107,107,0.4);
+        }
+
+        /* Dashboard */
+        .dashboard {
+            display: none;
+            padding: 100px 10%;
+            min-height: 100vh;
+        }
+
+        .class-section {
+            display: none;
+            padding: 50px 10%;
+        }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-top: 40px;
+        }
+
+        .content-card {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.1);
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: scale(0.8) translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 3D Canvas -->
+    <canvas id="three-canvas"></canvas>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="logo">
+            <i class="fas fa-graduation-cap"></i>
+            BCKM PUBLIC INTER COLLEGE
+        </div>
+        <div class="nav-links">
+            <a href="#home">Home</a>
+            <a href="#facilities">Facilities</a>
+            <a href="#classes">Classes</a>
+            <a href="#contact">Contact</a>
+        </div>
+        <a href="#" class="login-btn" onclick="openLogin('student')">
+            <i class="fas fa-user"></i> Student Login
+        </a>
+        <a href="#" class="login-btn" style="background: linear-gradient(45deg, #667eea, #764ba2);" onclick="openLogin('admin')">
+            <i class="fas fa-cog"></i> Admin
+        </a>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero">
+        <h1>Bapu Chandra Kumar Mishra</h1>
+        <p>Public Inter College - Excellence in Education | Nurturing Future Leaders</p>
+        <a href="#facilities" class="cta-btn">
+            <i class="fas fa-arrow-down"></i> Explore Our Facilities
+        </a>
+    </section>
+
+    <!-- Facilities Section -->
+    <section id="facilities" class="facilities">
+        <h2 class="section-title">Our World-Class Facilities</h2>
+        <div class="facilities-grid">
+            <div class="facility-card">
+                <div class="facility-icon">
+                    <i class="fas fa-chalkboard-teacher"></i>
+                </div>
+                <h3>Modern Classrooms</h3>
+                <p>Smart classrooms with interactive digital boards and comfortable seating for 40+ students</p>
+                <img src="https://images.unsplash.com/photo-1523050854058-8df90110c9f1?w=400&h=300&fit=crop" alt="Classroom" style="width:100%;border-radius:15px;margin-top:20px;">
+            </div>
+            <div class="facility-card">
+                <div class="facility-icon">
+                    <i class="fas fa-flask"></i>
+                </div>
+                <h3>Science Laboratories</h3>
+                <p>State-of-the-art labs for Physics, Chemistry & Biology with latest equipment</p>
+                <img src="https://images.unsplash.com/photo-1558618047-3c8c76bbb17e?w=400&h=300&fit=crop" alt="Laboratory" style="width:100%;border-radius:15px;margin-top:20px;">
+            </div>
+            <div class="facility-card">
+                <div class="facility-icon">
+                    <i class="fas fa-dumbbell"></i>
+                </div>
+                <h3>Sports Complex</h3>
+                <p>Full-size basketball court, cricket ground, and indoor sports facilities</p>
+                <img src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=400&h=300&fit=crop" alt="Sports" style="width:100%;border-radius:15px;margin-top:20px;">
+            </div>
+            <div class="facility-card">
+                <div class="facility-icon">
+                    <i class="fas fa-book-open"></i>
+                </div>
+                <h3>Digital Library</h3>
+                <p>20,000+ books, e-library access, and quiet study zones</p>
+                <img src="https://images.unsplash.com/photo-1481627834876-b7833e8f5570?w=400&h=300&fit=crop" alt="Library" style="width:100%;border-radius:15px;margin-top:20px;">
+            </div>
+            <div class="facility-card">
+                <div class="facility-icon">
+                    <i class="fas fa-users"></i>
+                </div>
+                <h3>Hostel Facilities</h3>
+                <p>Clean, safe, and comfortable hostel with 24/7 security</p>
+                <img src="https://images.unsplash.com/photo-1564013799919-ab600027ffc6?w=400&h=300&fit=crop" alt="Hostel" style="width:100%;border-radius:15px;margin-top:20px;">
+            </div>
+            <div class="facility-card">
+                <div class="facility-icon">
+                    <i class="fas fa-truck-medical"></i>
+                </div>
+                <h3>Medical Room</h3>
+                <p>Full-time nurse and doctor on call for student healthcare</p>
+                <img src="https://images.unsplash.com/photo-1576091160399-112ba8d25d1f?w=400&h=300&fit=crop" alt="Medical" style="width:100%;border-radius:15px;margin-top:20px;">
+            </div>
+        </div>
+    </section>
+
+    <!-- Classes Section -->
+    <section id="classes" class="classes">
+        <h2 class="section-title" style="color: white;">Select Your Class</h2>
+        <div class="classes-grid">
+            <div class="class-card" onclick="loginClass(6, 'Class VI')">
+                <div className="class-number">VI</div>
+                <h3>Class VI</h3>
+            </div>
+            <div class="class-card" onclick="loginClass(7, 'Class VII')">
+                <div className="class-number">VII</div>
+                <h3>Class VII</h3>
+            </div>
+            <div class="class-card" onclick="loginClass(8, 'Class VIII')">
+                <div className="class-number">VIII</div>
+                <h3>Class VIII</h3>
+            </div>
+            <div class="class-card" onclick="loginClass(9, 'Class IX')">
+                <div className="class-number">IX</div>
+                <h3>Class IX</h3>
+            </div>
+            <div class="class-card" onclick="loginClass(10, 'Class X')">
+                <div className="class-number">X</div>
+                <h3>Class X</h3>
+            </div>
+            <div class="class-card" onclick="loginClass(11, 'Class XI')">
+                <div className="class-number">XI</div>
+                <h3>Class XI</h3>
+            </div>
+            <div class="class-card" onclick="loginClass(12, 'Class XII')">
+                <div className="class-number">XII</div>
+                <h3>Class XII</h3>
+            </div>
+        </div>
+    </section>
+
+    <!-- Login Modal -->
+    <div id="loginModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeLogin()">&times;</span>
+            <h2 id="modalTitle">Login</h2>
+            <form class="login-form" onsubmit="handleLogin(event)">
+                <input type="text" id="username" placeholder="Username/Student ID" required>
+                <input type="password" id="password" placeholder="Password" required>
+                <button type="submit" class="login-submit">Login</button>
+            </form>
+            <p id="loginMessage" style="margin-top: 20px; color: #ffeb3b;"></p>
+        </div>
+    </div>
+
+    <!-- Student Dashboard -->
+    <div id="dashboard" class="dashboard">
+        <div style="text-align: center; margin-bottom: 50px;">
+            <h1 id="welcomeMessage" style="font-size: 3rem; background: linear-gradient(45deg, #667eea, #764ba2); -webkit-background-clip: text; -webkit-text-fill-color: transparent;"></h1>
+            <button onclick="logout()" class="login-btn" style="background: linear-gradient(45deg, #ff6b6b, #feca57); padding: 15px 30px; font-size: 1.1rem;">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </button>
+        </div>
+        <div class="content-grid">
+            <div class="content-card">
+                <h3><i class="fas fa-book"></i> Study Materials</h3>
+                <div id="studyMaterials">
+                    <ul>
+                        <li>📚 Mathematics Notes - Chapter 1</li>
+                        <li>📖 Science Textbook PDF</li>
+                        <li>✏️ English Worksheets</li>
+                        <li>📊 Hindi Grammar Notes</li>
+                        <li>🔬 Physics Practical Manual</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="content-card">
+                <h3><i class="fas fa-bell"></i> Latest Notices</h3>
+                <div id="notices">
+                    <div class="notice-item">
+                        <strong>PTM Scheduled</strong> - Parent-Teacher Meeting on 15th Dec 2024
+                    </div>
+                    <div class="notice-item">
+                        <strong>Annual Sports Day</strong> - Practice starts from Monday
+                    </div>
+                    <div class="notice-item">
+                        <strong>Unit Test</strong> - Schedule uploaded
+                    </div>
+                </div>
+            </div>
+            <div class="content-card">
+                <h3><i class="fas fa-images"></i> Class Gallery</h3>
+                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;">
+                    <img src="https://images.unsplash.com/photo-1497366216548-37526070297c?w=200&h=150&fit=crop&border-radius=10px" alt="Class photo">
+                    <img src="https://images.unsplash.com/photo-1523050854058-8df90110c9f1?w=200&h=150&fit=crop&border-radius=10px" alt="Class photo">
+                    <img src="https://images.unsplash.com/photo-1580582932707-520aed937b7b?w=200&h=150&fit=crop&border-radius=10px" alt="Class photo">
+                    <img src="https://images.unsplash.com/photo-1519452635265-7b1fbfd1e891?w=200&h=150&fit=crop&border-radius=10px" alt="Class photo">
+                </div>
+            </div>
+            <div class="content-card">
+                <h3><i class="fas fa-question-circle"></i> Queries</h3>
+                <textarea placeholder="Ask your query here..." style="width:100%; height:100px; border-radius:10px; border:2px solid #eee; padding:10px; resize:vertical;"></textarea>
+                <button style="width:100%; margin-top:10px; padding:12px; background:#4ecdc4; color:white; border:none; border-radius:10px; font-weight:600;">Submit Query</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Class Sections -->
+    <div id="classSections">
+        <div id="class6" class="class-section"></div>
+        <div id="class7" class="class-section"></div>
+        <!-- Add more class sections as needed -->
+    </div>
+
+    <script>
+        // 3D Background Animation
+        let scene, camera, renderer, stars;
+
+        function initThree() {
+            const canvas = document.getElementById('three-canvas');
+            
+            scene = new THREE.Scene();
+            camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+
+            // Create floating particles
+            const geometry = new THREE.BufferGeometry();
+            const vertices = [];
+            for (let i = 0; i < 1000; i++) {
+                vertices.push(
+                    (Math.random() - 0.5) * 2000,
+                    (Math.random() - 0.5) * 2000,
+                    (Math.random() - 0.5) * 2000
+                );
+            }
+            geometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
+            
+            const material = new THREE.PointsMaterial({ color: 0xffffff, size: 3 });
+            stars = new THREE.Points(geometry, material);
+            scene.add(stars);
+
+            camera.position.z = 5;
+
+            function animate() {
+                requestAnimationFrame(animate);
+                stars.rotation.x += 0.0002;
+                stars.rotation.y += 0.0003;
+                renderer.render(scene, camera);
+            }
+            animate();
+
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+        }
+
+        // Login System
+        let currentUserType = '';
+        let currentClass = '';
+
+        function openLogin(type) {
+            currentUserType = type;
+            document.getElementById('loginModal').style.display = 'block';
+            document.getElementById('modalTitle').textContent = type === 'admin' ? 'Admin Login' : 'Student Login';
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+            document.getElementById('loginMessage').textContent = '';
+        }
+
+        function closeLogin() {
+            document.getElementById('loginModal').style.display = 'none';
+        }
+
+        function handleLogin(event) {
+            event.preventDefault();
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+
+            if (currentUserType === 'admin') {
+                if (username === 'ALOK' && password === 'alok1235') {
+                    showAdminDashboard();
+                } else {
+                    document.getElementById('loginMessage').textContent = '❌ Invalid Admin Credentials!';
+                }
+            } else {
+                // Simple student login (any non-empty credentials work for demo)
+                if (username && password) {
+                    showStudentDashboard(username);
+                } else {
+                    document.getElementById('loginMessage').textContent = '❌ Please enter credentials!';
+                }
+            }
+        }
+
+        function loginClass(classNum, className) {
+            currentClass = classNum;
+            // Simulate student login for class access
+            showStudentDashboard(`Student-${classNum}`);
+        }
+
+        function showStudentDashboard(username) {
+            closeLogin();
+            document.getElementById('dashboard').style.display = 'block';
+            document.querySelector('.hero').style.display = 'none';
+            document.querySelector('.navbar').style.display = 'none';
+            document.getElementById('welcomeMessage').textContent = `Welcome to ${currentClass || 'Your'} Class, ${username}! 🎓`;
+            
+            // Scroll to dashboard
+            document.getElementById('dashboard').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function showAdminDashboard() {
+            closeLogin();
+            alert('👨‍💼 Admin Dashboard Access Granted!\n\nAdmin Features:\n• Manage all classes\n• Upload study materials\n• Post notices\n• View student queries\n\n(Full admin panel coming soon!)');
+        }
+
+        function logout() {
+            document.getElementById('dashboard').style.display = 'none';
+            document.querySelector('.hero').style.display = 'flex';
+            document.querySelector('.navbar').style.display = 'flex';
+            currentClass = '';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Smooth scrolling for navigation
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+
+        // Initialize 3D background
+        initThree();
+
+        // Close modal on outside click
+        window.onclick = function(event) {
+            const modal = document.getElementById('loginModal');
+            if (event.target == modal) {
+                closeLogin();
+            }
+        }
+    </script>
+</body>
+</html>
